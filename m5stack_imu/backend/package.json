@@ -1,0 +1,17 @@
+{
+  "name": "m5stack-imu-receiver",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check protocol.mjs && node --check store.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "serialport": "^13.0.0"
+  }
+}

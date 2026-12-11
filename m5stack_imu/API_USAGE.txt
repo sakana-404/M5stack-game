@@ -1,0 +1,75 @@
+M5Stack IMU 可攜程式與 API 使用說明
+====================================
+
+資料夾
+------
+firmware/                PlatformIO 韌體原始碼。
+coffee_pour_imu/         basic ThingSpeak 範例的 Arduino 程式。
+coffee_pour_advanced/    advanced ThingSpeak 範例的 Arduino 程式。
+backend/                 Node.js USB/Wi-Fi 接收服務及 SQLite 儲存程式；不含網頁前端。
+platformio.ini           PlatformIO 專案設定。
+
+啟動接收服務
+------------
+需求：Node.js 22.13 以上；USB 使用 M5Stick USB 線，Wi-Fi 使用與主機相同的區域網路。
+
+1. 在 backend 資料夾執行 npm install，再執行 npm start。
+2. 預設服務位址為 http://localhost:8787，預設會自動嘗試連 USB 序列埠。
+3. 瀏覽器或 HTTP 用戶端只能從 localhost / 127.0.0.1 呼叫 API；跨來源請求會被拒絕。
+4. 可用環境變數 PORT 指定 HTTP 埠、DATA_DIR 指定 SQLite 資料目錄、AUTO_CONNECT=0 關閉自動 USB 連線。
+5. SQLite 檔案預設寫入 backend/data/brew-lab.sqlite。
+
+韌體與資料格式
+--------------
+platformio.ini 預設編譯 local 環境。firmware/local.cpp 每 50 ms 讀取 MPU6886，透過 USB 序列埠輸出 NDJSON；Wi-Fi 模式則連到 TCP 8765。
+第一次使用 Wi-Fi 前，請在 firmware/local.cpp 將 YOUR_WIFI_SSID 與 YOUR_WIFI_PASSWORD 換成自己的值。不要公開或提交真實憑證。
+
+每筆 sample JSON 包含：type="sample", v=1, device, boot, seq, ms, x/y/z, gx/gy/gz, temp, temp_source="imu_die"。
+x/y/z 是加速度（g，包含重力）；gx/gy/gz 是角速度（deg/s）；temp 是 IMU 晶片溫度（°C），不是水溫。韌體大約以 20 Hz 傳送。
+backend/protocol.mjs 會檢查版本、欄位型別與數值範圍，並用 seq 排除重複或過期資料。進階姿態平滑與注水判斷範例在 coffee_pour_advanced/coffee_pour_advanced.ino。
+
+Python 姿勢辨識 API
+------------------
+姿勢辨識服務位於 pose_api/，與 Node.js 感測接收服務分開執行。請參考 pose_api/README.md 安裝依賴及啟動服務，預設 API 位址為 http://127.0.0.1:8000。
+POST /api/pose/predict 接收 multipart/form-data 的 file 影像欄位；也可 POST /api/camera/start 啟動筆電攝影機，再以 GET /api/pose/latest 取得最新辨識結果。
+攝影機設定目標擷取率為 30 FPS，YOLO 每秒只對最新影格判定一次；同一姿勢持續時不會重複觸發。啟動後會顯示即時預覽；/api/camera/status 回傳目標、每秒推論間隔、裝置回報及實際量測 FPS。實際 FPS 受攝影機與硬體支援影響，YOLO 推論與影像擷取分開執行。
+姿勢辨識沿用 edge/yolov8n-pose.pt、0.5 人員與 0.45 關鍵點信心門檻，以及 YOLO 骨架影像繪製流程。辨識結果的 pose 欄位為 hands_up、arms_crossed、arm_extended 或 unknown，可由遊戲端映射至技能；arm_extended 的顯示名稱為「單手平舉」，表示一手於影像平面伸直並大致水平。一般筆電攝影機的 2D 姿勢模型無法可靠判定手是否朝鏡頭深度方向伸出。
+
+API（Base URL: http://localhost:8787）
+--------------------------------------
+GET  /api/state
+  取得資料來源、連線狀態、最新有效感測資料、即時樣本及回合摘要。
+
+GET  /api/ports
+  列出主機可用的序列埠；選擇 USB 裝置時可將其中 path 傳給 /api/source。
+
+GET  /api/events
+  Server-Sent Events 串流。事件 state 回傳連線及回合狀態；samples 回傳新收到的樣本陣列。
+
+POST /api/source   JSON: {"source":"serial"|"wifi"|"demo", "path":"COM3 或 M5Stick IP"}
+  切換 USB、Wi-Fi 或合成資料來源。serial 的 path 可省略（多個裝置時請指定）；wifi 的 path 必須是 M5Stick IP，韌體 TCP 埠固定 8765。進行中的回合不可切換來源。
+
+POST /api/sessions   JSON: {"participant":"名稱", "notes":"備註（可省略）"}
+  開始記錄；需已有新鮮有效樣本。回傳新回合資料及 id。participant 必填且最多 80 字，notes 最多 2000 字。
+
+POST /api/sessions/{id}/stop
+  停止指定的記錄回合，回傳回合摘要。
+
+GET  /api/sessions/{id}
+  取得指定回合摘要與所有樣本。
+
+GET  /api/sessions/{id}/export
+  下載 CSV。加上 ?format=json 可下載 JSON（包含欄位單位與溫度來源）。
+
+GET  /api/export/summary?ids={id1},{id2}
+  下載指定回合摘要的 CSV；ids 至少需有一個有效回合 id。
+
+POST /api/demo/examples
+  建立三筆合成示範回合（非實際感測）；進行中的回合不可建立。
+
+一般 API 回應為 JSON；錯誤回應格式為 {"error":"說明"}。未知回合回傳 404，無效輸入回傳 400，狀態衝突回傳 409。
+
+韌體範例
+--------
+platformio.ini 的 local 環境：USB/Wi-Fi NDJSON 感測串流，供 backend 使用。
+basic / advanced 環境：舊版 ThingSpeak 範例；需搭配各自的 .ino 檔及自行設定 Wi-Fi、ThingSpeak Write API Key。advanced 範例包含移動平均、互補濾波與傾角注水判斷。
