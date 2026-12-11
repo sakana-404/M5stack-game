@@ -14,6 +14,8 @@ python -m uvicorn pose_api.app:app --host 127.0.0.1 --port 8000
 
 The API uses the existing `edge\yolov8n-pose.pt` weights and the edge detector's 0.5 person confidence and 0.45 keypoint confidence thresholds. Set `YOLO_MODEL` to a different local model path to override them.
 
+Open the local game at `http://127.0.0.1:8000/game/`. Serve it from this API origin so the camera endpoints and browser Bluetooth/Serial APIs are available to the page.
+
 ## HTTP API
 
 - `GET /health` — service health.
@@ -47,6 +49,8 @@ Example response:
 The webcam is configured for a 30 FPS capture target, while pose inference samples the newest frame once per second. `/api/camera/status` reports the target, one-second inference interval, device-reported FPS, and measured capture FPS; the actual capture rate depends on camera support and hardware. A held pose is reported only when it changes, so it does not repeatedly trigger while held. Preview runs in a window titled `M5Stack Game - Pose Recognition`; press `q` while the preview is focused, or call the stop endpoint, to stop it.
 
 The live preview always displays the newest camera frame with the latest action label, avoiding the delay caused by showing a previously inferred frame. Its 2D keypoint rules classify hands raised, crossed forearms at chest level using the `edge/enviroment_pose.py` rule, or exactly one straight arm held approximately horizontal. A regular webcam cannot reliably prove that the hand is moving toward the camera; accurate depth/direction detection needs a calibrated 3D pose model or depth camera.
+
+The game maps hands-up to Fireball, crossed arms to Thunder, and one arm held level to Wind Cut. M5Stack swing events use `light`/`medium`/`strong` tiers, which consume 1/2/5 stamina points. The game regenerates one stamina point per second.
 
 The service binds to localhost by default and has no authentication. Do not expose it directly to an untrusted network.
 

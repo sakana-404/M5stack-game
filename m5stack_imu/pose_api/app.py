@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
+from fastapi.staticfiles import StaticFiles
 
 from .camera import CameraManager
 from .recognizer import InferenceError, PoseRecognizer
@@ -25,6 +27,12 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="M5Stack Game Pose API", version="1.0.0", lifespan=lifespan)
+GAME_FRONTEND_DIR = Path(__file__).resolve().parents[1] / "game_frontend"
+app.mount(
+    "/game",
+    StaticFiles(directory=str(GAME_FRONTEND_DIR), html=True),
+    name="game",
+)
 
 
 class CameraStartRequest(BaseModel):

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoseStrike 體感對戰</title>
+  <link rel="stylesheet" href="/game/style.css">
+  <script src="/game/app.js" defer></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">M5STACK MOTION GAME</p>
+        <h1>⚔️ PoseStrike 體感對戰</h1>
+      </div>
+      <div id="connectionStatus" class="status-pill">尚未連接裝置</div>
+    </header>
+
+    <div class="game-layout">
+      <aside class="panel controls" aria-label="裝置連線與遊戲控制">
+        <div class="section-heading">
+          <h2>裝置連線</h2>
+          <span>連接 M5Stack 或啟動姿勢辨識</span>
+        </div>
+        <div class="button-row">
+          <button id="bleConnectButton" class="button purple">藍牙連接 M5Stack</button>
+          <button id="serialConnectButton" class="button red">USB 連接 M5Stack</button>
+          <button id="cameraStartButton" class="button blue">啟動姿勢辨識</button>
+          <button id="cameraStopButton" class="button muted" disabled>停止姿勢辨識</button>
+          <label class="button upload" for="monsterFile">選擇怪獸圖片</label>
+          <input id="monsterFile" type="file" accept="image/*" hidden>
+        </div>
+        <div class="simulation-control">
+          <label for="simulationLevel">測試揮擊強度</label>
+          <select id="simulationLevel">
+            <option value="light">輕擊（消耗 1 STA）</option>
+            <option value="medium">中擊（消耗 2 STA）</option>
+            <option value="strong">重擊（消耗 5 STA）</option>
+          </select>
+          <button id="simulateAttackButton" class="button simulate">空白鍵模擬 M5Stack 揮擊</button>
+        </div>
+        <p id="cameraStatus" class="sub-status">攝影機尚未啟動</p>
+        <pre id="signalMonitor">訊號監控：等待連線...</pre>
+      </aside>
+
+      <section class="arena panel" aria-label="戰鬥區域">
+        <div class="arena-side">
+          <p class="eyebrow">CURRENT TARGET</p>
+          <div id="monster" class="monster" aria-label="怪獸">
+            <span id="monsterEmoji">👾</span>
+            <img id="monsterImage" alt="自訂怪獸">
+          </div>
+          <button id="toggleImageButton" class="text-button" hidden>顯示原圖</button>
+        </div>
+        <div class="battle-stats">
+          <div class="bar-block">
+            <div class="bar-label"><span>怪物 HP</span><strong id="hpText">3000 / 3000</strong></div>
+            <div class="bar-track"><div id="hpBar" class="bar-fill hp-fill"></div></div>
+          </div>
+          <div class="bar-block">
+            <div class="bar-label"><span>玩家體力 STA</span><strong id="staminaText">100 / 100</strong></div>
+            <div class="bar-track"><div id="staminaBar" class="bar-fill stamina-fill"></div></div>
+            <small>普攻消耗：輕 1・中 2・重 5；體力每秒回復 1</small>
+          </div>
+          <div class="bar-block">
+            <div class="bar-label"><span>技能能量 MP</span><strong id="mpText">0 / 100</strong></div>
+            <div class="bar-track"><div id="mpBar" class="bar-fill mp-fill"></div></div>
+            <small>M5Stack 普通攻擊可累積能量</small>
+          </div>
+        </div>
+        <div class="battle-feedback">
+          <h2 id="battleMessage">揮動 M5Stack 發動普通攻擊，或啟動攝影機辨識姿勢。</h2>
+          <div class="pose-result">
+            <span class="pose-result-label">姿勢辨識結果</span>
+            <p id="poseMessage" role="status" aria-live="polite">目前姿勢：等待辨識</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel skills" aria-label="姿勢技能">
+        <div class="section-heading">
+          <h2>姿勢技能</h2>
+          <span>辨識到姿勢變化時施放一次</span>
+        </div>
+        <div class="skill-grid">
+          <button class="skill-card" data-skill="FIREBALL" disabled>
+            <span class="skill-icon">🔥</span><span class="skill-name">爆裂火球</span>
+            <span class="skill-meta">雙手舉高・250 傷害・30 MP</span>
+            <span class="skill-state" data-skill-state="FIREBALL">MP 不足</span>
+          </button>
+          <button class="skill-card" data-skill="THUNDER" disabled>
+            <span class="skill-icon">⚡</span><span class="skill-name">雷霆萬鈞</span>
+            <span class="skill-meta">雙手交叉・550 傷害・60 MP</span>
+            <span class="skill-state" data-skill-state="THUNDER">MP 不足</span>
+          </button>
+          <button class="skill-card" data-skill="WIND_CUT" disabled>
+            <span class="skill-icon">🌀</span><span class="skill-name">疾風斬</span>
+            <span class="skill-meta">單手平舉・200 傷害・20 MP</span>
+            <span class="skill-state" data-skill-state="WIND_CUT">MP 不足</span>
+          </button>
+        </div>
+        <p class="keyboard-hint">MP 達到各技能需求後，做出對應姿勢即可施放；同一姿勢只觸發一次。鍵盤 1 / 2 / 3 可手動測試技能，空白鍵可模擬揮擊。</p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -4,6 +4,7 @@ M5Stack IMU 可攜程式與 API 使用說明
 資料夾
 ------
 firmware/                PlatformIO 韌體原始碼。
+game_frontend/           本機 PoseStrike 網頁遊戲。
 coffee_pour_imu/         basic ThingSpeak 範例的 Arduino 程式。
 coffee_pour_advanced/    advanced ThingSpeak 範例的 Arduino 程式。
 backend/                 Node.js USB/Wi-Fi 接收服務及 SQLite 儲存程式；不含網頁前端。
@@ -33,7 +34,10 @@ Python 姿勢辨識 API
 姿勢辨識服務位於 pose_api/，與 Node.js 感測接收服務分開執行。請參考 pose_api/README.md 安裝依賴及啟動服務，預設 API 位址為 http://127.0.0.1:8000。
 POST /api/pose/predict 接收 multipart/form-data 的 file 影像欄位；也可 POST /api/camera/start 啟動筆電攝影機，再以 GET /api/pose/latest 取得最新辨識結果。
 攝影機設定目標擷取率為 30 FPS，YOLO 每秒只對最新影格判定一次；同一姿勢持續時不會重複觸發。啟動後會顯示即時預覽；/api/camera/status 回傳目標、每秒推論間隔、裝置回報及實際量測 FPS。實際 FPS 受攝影機與硬體支援影響，YOLO 推論與影像擷取分開執行。
-姿勢辨識沿用 edge/yolov8n-pose.pt、0.5 人員與 0.45 關鍵點信心門檻，以及 YOLO 骨架影像繪製流程。辨識結果的 pose 欄位為 hands_up、arms_crossed、arm_extended 或 unknown，可由遊戲端映射至技能；arm_extended 的顯示名稱為「單手平舉」，表示一手於影像平面伸直並大致水平。一般筆電攝影機的 2D 姿勢模型無法可靠判定手是否朝鏡頭深度方向伸出。
+姿勢辨識沿用 edge/yolov8n-pose.pt、0.5 人員與 0.45 關鍵點信心門檻。辨識結果的 pose 欄位為 hands_up、arms_crossed、arm_extended 或 unknown，可由遊戲端映射至技能；arm_extended 的顯示名稱為「單手平舉」，表示一手於影像平面伸直並大致水平。一般筆電攝影機的 2D 姿勢模型無法可靠判定手是否朝鏡頭深度方向伸出。
+啟動姿勢辨識服務後，可在 http://127.0.0.1:8000/game/ 開啟本機網頁遊戲；請勿直接以 file:// 或其他網頁伺服器開啟。遊戲頁載入時會檢查 API 狀態，若攝影機已在執行會直接接收最新辨識結果，不會再次開啟攝影機；攝影機尚未啟動時，按「啟動姿勢辨識」即可開始。姿勢結果每 250 ms 更新到網頁，辨識模型仍每秒判定一次。遊戲頁使用與 sketch_dec9a.ino 相同的 BLE UUID/裝置名稱，也支援 USB Web Serial。
+
+sketch_dec9a.ino 使用 M5Unified IMU；揮擊 JSON 會包含 event="ATTACK"、power、level 及 staminaMultiplier。動態加速度 >3.8 且 <5g、>=5 且 <7g、>=7g 分為 light/medium/strong，對應體力消耗 1/2/5；遊戲將雙手舉高、雙手交叉及單手平舉映射至火球、雷霆與疾風斬。沒有 M5Stack 時，可在遊戲選擇模擬揮擊強度後按空白鍵或「空白鍵模擬 M5Stack 揮擊」按鈕測試攻擊與體力消耗；按住空白鍵不會連續觸發。
 
 API（Base URL: http://localhost:8787）
 --------------------------------------

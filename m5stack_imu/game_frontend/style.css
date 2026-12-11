@@ -1,0 +1,137 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+  background: #080d1b;
+  color: #eef2ff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(80, 65, 160, .35), transparent 55%),
+    #080d1b;
+}
+
+button, .button { font: inherit; }
+button:disabled { cursor: not-allowed; opacity: .42; }
+
+.game-shell { width: min(100% - 32px, 1600px); margin: 0 auto; padding: 24px 0 36px; }
+.page-header, .section-heading, .bar-label { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.page-header { margin-bottom: 18px; }
+.page-header h1 { margin: 3px 0 0; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+.eyebrow { margin: 0; color: #8d98b6; font-size: .72rem; letter-spacing: .16em; }
+.status-pill { padding: 9px 13px; border: 1px solid #39425e; border-radius: 999px; color: #b6c1dc; font-size: .85rem; }
+.status-pill.connected { border-color: #3cc99a; color: #73e5bb; }
+
+.game-layout {
+  display: grid;
+  grid-template-areas: "controls arena skills";
+  grid-template-columns: minmax(220px, .82fr) minmax(0, 2.45fr) minmax(240px, 1fr);
+  align-items: stretch;
+  gap: 16px;
+}
+.panel { min-width: 0; padding: 20px; border: 1px solid #222b45; border-radius: 16px; background: rgba(15, 23, 42, .94); box-shadow: 0 14px 36px rgba(0, 0, 0, .22); }
+.controls { grid-area: controls; }
+.arena { grid-area: arena; }
+.skills { grid-area: skills; }
+.section-heading { align-items: flex-start; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.section-heading h2, .battle-feedback h2 { margin: 0; font-size: 1.1rem; }
+.section-heading > span, .sub-status, .keyboard-hint { color: #9aa6c4; font-size: .86rem; }
+
+.button-row { display: grid; gap: 10px; }
+.button { display: inline-flex; width: 100%; min-height: 42px; align-items: center; justify-content: center; padding: 10px 12px; border: 0; border-radius: 9px; color: white; font-weight: 650; text-align: center; cursor: pointer; transition: filter .15s, transform .15s; }
+.button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+.purple { background: #7545d8; }
+.red { background: #d5425a; }
+.blue { background: #2874d8; }
+.muted { background: #38425b; }
+.upload { background: #247a70; }
+.simulation-control { display: grid; gap: 9px; margin-top: 16px; color: #a7b2cc; font-size: .86rem; }
+.simulation-control select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #3a4560; border-radius: 8px; background: #151d31; color: #eef2ff; }
+.simulate { background: #94651f; }
+.sub-status { min-height: 1.2em; margin: 14px 0 0; overflow-wrap: anywhere; }
+#signalMonitor { max-height: 150px; overflow: auto; margin: 14px 0 0; padding: 10px; border-radius: 8px; background: #080b12; color: #94a1bf; font-size: .75rem; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.arena { display: flex; min-height: max(680px, calc(100vh - 128px)); flex-direction: column; gap: 16px; }
+.arena-side { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.monster {
+  display: grid;
+  width: min(100%, 620px);
+  height: clamp(280px, 48vh, 570px);
+  flex: 0 0 auto;
+  place-items: center;
+  margin: 12px auto 0;
+  overflow: hidden;
+  border: 3px solid #ee526a;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #17345e, #11203a);
+  font-size: clamp(7rem, 15vw, 12rem);
+  transition: transform .12s, filter .12s;
+}
+.monster img { display: none; width: 100%; height: 100%; object-fit: contain; }
+.monster.transparent { overflow: visible; border-color: transparent; background: transparent; }
+.monster.hit-normal { transform: scale(.94) rotate(3deg); filter: drop-shadow(0 0 15px #f05a70) brightness(1.35); }
+.monster.hit-fire { transform: scale(.88) rotate(-5deg); filter: drop-shadow(0 0 22px #ff9f1c) sepia(1) saturate(4); }
+.monster.hit-thunder { transform: scale(.86) rotate(6deg); filter: drop-shadow(0 0 25px #00bbf9) brightness(1.6); }
+.monster.hit-wind { transform: scale(.9) rotate(-3deg); filter: drop-shadow(0 0 20px #4ecca3) brightness(1.4); }
+.text-button { margin-top: 8px; border: 0; background: transparent; color: #8ec5ff; cursor: pointer; }
+
+.battle-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bar-block { min-width: 0; padding: 14px; border: 1px solid #29334d; border-radius: 12px; background: #111a2d; }
+.bar-label { align-items: flex-start; margin-bottom: 8px; color: #d7def1; font-size: .88rem; }
+.bar-label strong { white-space: nowrap; }
+.bar-track { height: 14px; overflow: hidden; border-radius: 999px; background: #252d41; }
+.bar-fill { height: 100%; width: 100%; border-radius: inherit; transition: width .25s ease; }
+.hp-fill { background: linear-gradient(90deg, #e74460, #ff8190); }
+.stamina-fill { background: linear-gradient(90deg, #d29d36, #ffe16a); }
+.mp-fill { background: linear-gradient(90deg, #1689d8, #54d6ee); }
+.bar-block small { display: block; min-height: 2.4em; margin-top: 7px; color: #8793b1; font-size: .72rem; }
+
+.battle-feedback { margin-top: auto; padding-top: 4px; text-align: center; }
+.battle-feedback h2 { min-height: 1.4em; }
+.pose-result { margin-top: 14px; padding: 12px 16px; border: 1px solid #2d4d55; border-radius: 12px; background: rgba(20, 54, 57, .38); }
+.pose-result-label { color: #9aa6c4; font-size: .78rem; letter-spacing: .08em; }
+#poseMessage { margin: 5px 0 0; color: #82d9c0; font-size: 1rem; font-weight: 650; }
+
+.skills { display: flex; flex-direction: column; }
+.skill-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.skill-card { display: grid; min-height: 142px; justify-items: center; align-content: center; gap: 7px; padding: 14px 10px; border: 1px solid #3a4560; border-radius: 12px; background: #151d31; color: #f0f3ff; cursor: pointer; transition: border-color .15s, transform .15s, background .15s; }
+.skill-card:hover:not(:disabled) { transform: translateY(-2px); border-color: #5cdbb1; background: #1b2940; }
+.skill-icon { font-size: 2rem; }
+.skill-name { font-weight: 700; }
+.skill-meta { color: #a7b2cc; font-size: .78rem; text-align: center; }
+.skill-state { color: #ffb2bd; font-size: .78rem; }
+.skill-state.ready { color: #73e5bb; }
+.keyboard-hint { margin: auto 0 0; padding-top: 16px; }
+
+@media (max-width: 1100px) {
+  .game-shell { width: min(100% - 28px, 900px); }
+  .game-layout {
+    grid-template-areas: "controls skills" "arena arena";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .button-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skill-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .skill-card { min-height: 132px; }
+  .arena { min-height: 720px; }
+  .monster { height: clamp(300px, 52vw, 520px); }
+}
+
+@media (max-width: 700px) {
+  .game-shell { width: min(100% - 20px, 540px); padding-top: 18px; }
+  .page-header { align-items: flex-start; flex-direction: column; }
+  .game-layout { grid-template-areas: "controls" "arena" "skills"; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .panel { padding: 17px; }
+  .button-row, .skill-grid { grid-template-columns: 1fr; }
+  .arena { min-height: auto; gap: 16px; }
+  .arena-side { flex: 0 0 auto; }
+  .monster { width: min(100%, 460px); height: clamp(250px, 75vw, 430px); }
+  .battle-stats { grid-template-columns: 1fr; }
+  .bar-block small { min-height: 0; }
+  .skill-card { min-height: 105px; }
+  .keyboard-hint { margin-top: 14px; }
+}
